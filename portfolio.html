@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像素农场物语 · Pixel Farm Story — 网页游戏作品集</title>
+<style>
+  :root {
+    --wood-dark: #1d150d;
+    --wood: #2b2014;
+    --wood-light: #3a2c1c;
+    --panel: #33261730;
+    --gold: #e8b64d;
+    --gold-dark: #a87d2e;
+    --paper: #f2e6ce;
+    --paper-dim: #c9b896;
+    --green: #7ccb6b;
+    --red: #e06a5a;
+    --blue: #7cb8e0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--wood-dark);
+    background-image:
+      radial-gradient(ellipse at 50% -10%, rgba(232,182,77,.08), transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.12) 3px 4px);
+    color: var(--paper);
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .frame { max-width: 1080px; margin: 0 auto; padding: 0 24px 90px; }
+
+  /* ===== 顶部导航 ===== */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(20,14,8,.92);
+    border-bottom: 2px solid var(--gold-dark);
+    backdrop-filter: blur(6px);
+  }
+  nav .inner {
+    max-width: 1080px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  nav .logo { font-weight: 800; letter-spacing: 1px; color: var(--gold); font-size: 15px; }
+  nav .logo::before { content: "🌱 "; }
+  nav a { color: var(--paper-dim); text-decoration: none; font-size: 13px; margin-left: 22px; transition: color .2s; }
+  nav a:hover { color: var(--gold); }
+
+  /* ===== Hero ===== */
+  header { text-align: center; padding: 84px 0 60px; position: relative; }
+  .badge {
+    display: inline-block; font-size: 12px; letter-spacing: 4px;
+    color: var(--gold); border: 1px solid var(--gold-dark);
+    padding: 5px 18px; margin-bottom: 26px;
+    background: rgba(232,182,77,.06);
+  }
+  h1 {
+    font-size: 52px; font-weight: 800; letter-spacing: 6px;
+    color: var(--paper);
+    text-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 40px rgba(232,182,77,.18);
+    margin-bottom: 6px;
+  }
+  h1 .en { display: block; font-size: 15px; font-weight: 400; letter-spacing: 10px; color: var(--gold); margin-top: 12px; text-transform: uppercase; }
+  .tagline { color: var(--paper-dim); font-size: 16px; margin: 26px auto 0; max-width: 620px; }
+  .hero-actions { margin-top: 36px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; text-decoration: none; cursor: pointer;
+    font-size: 15px; font-weight: 700; letter-spacing: 2px;
+    padding: 13px 34px; border-radius: 3px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-primary {
+    color: #241a0c; background: linear-gradient(180deg, #f5cd6e, var(--gold) 55%, #c9993a);
+    border: 2px solid #7d5c1e;
+    box-shadow: 0 4px 0 #5e4314, 0 10px 24px rgba(232,182,77,.22);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #5e4314, 0 14px 28px rgba(232,182,77,.3); }
+  .btn-ghost {
+    color: var(--paper); background: transparent;
+    border: 2px solid var(--gold-dark);
+    box-shadow: 0 4px 0 rgba(0,0,0,.4);
+  }
+  .btn-ghost:hover { background: rgba(232,182,77,.08); transform: translateY(-2px); }
+
+  /* ===== 统计条 ===== */
+  .stats {
+    margin: 30px auto 0; display: flex; gap: 0; justify-content: center;
+    border: 1px solid #4a3820; background: rgba(43,32,20,.6);
+    max-width: 720px;
+  }
+  .stat { flex: 1; text-align: center; padding: 16px 8px; border-right: 1px solid #4a3820; }
+  .stat:last-child { border-right: none; }
+  .stat b { display: block; font-size: 24px; color: var(--gold); font-weight: 800; }
+  .stat span { font-size: 12px; color: var(--paper-dim); letter-spacing: 2px; }
+
+  /* ===== 通用区块 ===== */
+  section { margin-top: 92px; }
+  .sec-head { text-align: center; margin-bottom: 44px; }
+  .sec-head .num { font-size: 12px; letter-spacing: 6px; color: var(--gold-dark); }
+  .sec-head h2 { font-size: 30px; letter-spacing: 5px; margin-top: 10px; font-weight: 800; }
+  .sec-head .line { width: 64px; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 18px auto 0; }
+  .sec-head p { color: var(--paper-dim); font-size: 14px; margin-top: 14px; }
+
+  /* ===== 特色卡片 ===== */
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .feature {
+    background: linear-gradient(180deg, rgba(58,44,28,.85), rgba(43,32,20,.85));
+    border: 1px solid #4a3820; border-top: 3px solid var(--gold-dark);
+    padding: 26px 26px 24px; position: relative;
+    transition: transform .2s, border-color .2s;
+  }
+  .feature:hover { transform: translateY(-4px); border-color: var(--gold-dark); }
+  .feature .ico { font-size: 30px; margin-bottom: 14px; }
+  .feature h3 { font-size: 17px; letter-spacing: 2px; color: var(--gold); margin-bottom: 10px; }
+  .feature p { font-size: 13.5px; color: var(--paper-dim); }
+  .feature p em { color: var(--paper); font-style: normal; }
+
+  /* ===== 截图画廊 ===== */
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .shot {
+    position: relative; border: 2px solid #4a3820; background: #000;
+    box-shadow: 0 6px 0 rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.5);
+    overflow: hidden; cursor: pointer;
+  }
+  .shot.wide { grid-column: 1 / -1; }
+  .shot img { width: 100%; display: block; transition: transform .4s ease; }
+  .shot:hover img { transform: scale(1.03); }
+  .shot .cap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 30px 20px 14px;
+    background: linear-gradient(180deg, transparent, rgba(15,10,5,.88));
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .shot .cap b { font-size: 15px; letter-spacing: 2px; color: var(--paper); }
+  .shot .cap span { font-size: 12px; color: var(--gold); letter-spacing: 1px; }
+  .shot::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 60px rgba(0,0,0,.35);
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    background: rgba(10,7,4,.92); cursor: zoom-out;
+    align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 92vw; max-height: 84vh; border: 2px solid var(--gold-dark); box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+  #lightbox p { color: var(--paper-dim); font-size: 14px; letter-spacing: 2px; }
+
+  /* ===== 系统一览表 ===== */
+  .systems { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .sys {
+    border: 1px solid #4a3820; background: rgba(43,32,20,.55);
+    padding: 20px 22px;
+  }
+  .sys h4 { font-size: 14px; letter-spacing: 2px; color: var(--gold); margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #55401f; }
+  .sys ul { list-style: none; }
+  .sys li { font-size: 13px; color: var(--paper-dim); padding: 4px 0 4px 18px; position: relative; }
+  .sys li::before { content: "▸"; position: absolute; left: 0; color: var(--gold-dark); }
+  .sys li em { color: var(--paper); font-style: normal; }
+
+  /* ===== 技术说明 ===== */
+  .tech {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;
+  }
+  .tech-card {
+    border: 1px solid #4a3820; background: rgba(43,32,20,.55);
+    padding: 24px;
+  }
+  .tech-card h4 { color: var(--gold); font-size: 15px; letter-spacing: 2px; margin-bottom: 12px; }
+  .tech-card p { font-size: 13.5px; color: var(--paper-dim); }
+  .tech-card code {
+    display: inline-block; background: rgba(0,0,0,.4); border: 1px solid #55401f;
+    color: var(--green); font-size: 12px; padding: 1px 7px; margin: 2px 1px; border-radius: 2px;
+  }
+
+  /* ===== 操作说明 ===== */
+  .keys { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+  .key-item {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid #4a3820; background: rgba(43,32,20,.55); padding: 10px 18px;
+    font-size: 13px; color: var(--paper-dim);
+  }
+  kbd {
+    display: inline-block; min-width: 30px; text-align: center;
+    background: linear-gradient(180deg, #4d3c24, #332615);
+    border: 1px solid #6a5228; border-bottom-width: 3px;
+    color: var(--gold); font-weight: 700; font-size: 12px;
+    padding: 4px 8px; border-radius: 3px;
+  }
+
+  /* ===== 底部 CTA ===== */
+  .cta {
+    margin-top: 100px; text-align: center;
+    border: 1px solid #55401f; background:
+      linear-gradient(180deg, rgba(232,182,77,.07), rgba(43,32,20,.7));
+    padding: 56px 24px;
+  }
+  .cta h2 { font-size: 26px; letter-spacing: 4px; margin-bottom: 12px; }
+  .cta p { color: var(--paper-dim); font-size: 14px; margin-bottom: 28px; }
+
+  footer { margin-top: 70px; text-align: center; color: #6d5c40; font-size: 12px; letter-spacing: 2px; }
+  footer .heart { color: var(--red); }
+
+  /* 扫描线氛围 */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 99;
+    background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.04) 2px 3px);
+  }
+
+  @media (max-width: 720px) {
+    h1 { font-size: 34px; letter-spacing: 3px; }
+    .gallery { grid-template-columns: 1fr; }
+    nav a { margin-left: 12px; font-size: 12px; }
+    .stats { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <div class="logo">像素农场物语</div>
+    <div>
+      <a href="#features">特色</a>
+      <a href="#gallery">截图</a>
+      <a href="#systems">系统</a>
+      <a href="#tech">技术</a>
+      <a href="index.html">试玩 →</a>
+    </div>
+  </div>
+</nav>
+
+<div class="frame">
+
+  <header>
+    <div class="badge">独立网页游戏 · 纯前端实现</div>
+    <h1>像素农场物语<span class="en">Pixel Farm Story</span></h1>
+    <p class="tagline">一款开箱即玩的像素风农场模拟游戏 —— 种地、钓鱼、采矿、养殖、烹饪、社交，从一片荒地开始经营属于自己的村庄生活。无需安装，打开浏览器即可游玩。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="index.html">▶ 立即试玩</a>
+      <a class="btn btn-ghost" href="#gallery">浏览截图</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>44×30</b><span>世界地图</span></div>
+      <div class="stat"><b>4 季</b><span>季节轮转</span></div>
+      <div class="stat"><b>15+</b><span>游戏系统</span></div>
+      <div class="stat"><b>0 依赖</b><span>纯原生实现</span></div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="sec-head">
+      <div class="num">01 / FEATURES</div>
+      <h2>核心特色</h2>
+      <div class="line"></div>
+      <p>六种玩法支柱，构成完整的农场生活循环</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <div class="ico">🌾</div>
+        <h3>四季农耕</h3>
+        <p>锄地、播种、浇水、收获，28 天一轮换季。六种作物有各自的<em>适宜季节</em>与复收特性，连续浇水会培育出<em>银星与金星</em>的优质作物，售价更高。</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🎣</div>
+        <h3>钓鱼与采矿</h3>
+        <p>湖边甩竿玩<em>时机小游戏</em>，三段收线决定渔获；森林深处的矿洞可敲击<em>岩石与矿石</em>，配合技能升级提高产出。</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🐔</div>
+        <h3>牧场养殖</h3>
+        <p>鸡舍最多养六只小鸡，每日喂食、次晨收蛋。鸡蛋可以出售、送礼，或送进厨房做成<em>煎蛋卷</em>。</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🍳</div>
+        <h3>厨房烹饪</h3>
+        <p>四种食谱把原材料变成<em>高回能料理</em>：蔬菜汤、香烤鱼、莓果派……是熬夜干活前的必备补给。</p>
+      </div>
+      <div class="feature">
+        <div class="ico">👥</div>
+        <h3>村民社交</h3>
+        <p>三位村民在村庄里自由漫步，各有所好。送对礼物好感翻倍，从<em>陌生人</em>一路处到<em>生死之交</em>还有回礼。</p>
+      </div>
+      <div class="feature">
+        <div class="ico">🏆</div>
+        <h3>任务与成就</h3>
+        <p>每日随机任务、15 项里程碑成就、三条技能树与工具三级升级，长期目标<em>持续推进</em>。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="sec-head">
+      <div class="num">02 / GALLERY</div>
+      <h2>游戏截图</h2>
+      <div class="line"></div>
+      <p>实际运行画面 · 点击查看大图</p>
+    </div>
+    <div class="gallery">
+      <div class="shot wide" data-cap="开场界面 · 开始你的农场生活">
+        <img src="shots/start.png" alt="开场界面">
+        <div class="cap"><b>开场界面</b><span>SCENE 01</span></div>
+      </div>
+      <div class="shot" data-cap="农场日常 · 多种作物与自动洒水器">
+        <img src="shots/farm.png" alt="农场日常">
+        <div class="cap"><b>农场日常</b><span>SCENE 02</span></div>
+      </div>
+      <div class="shot" data-cap="村庄漫步 · 村民在街上自由走动">
+        <img src="shots/village.png" alt="村庄漫步">
+        <div class="cap"><b>村庄漫步</b><span>SCENE 03</span></div>
+      </div>
+      <div class="shot" data-cap="秋日农场 · 落叶、南瓜与丰收">
+        <img src="shots/autumn.png" alt="秋日农场">
+        <div class="cap"><b>秋日农场</b><span>SCENE 04</span></div>
+      </div>
+      <div class="shot" data-cap="雨中垂钓 · 湖岸浅滩与波纹">
+        <img src="shots/lake.png" alt="雨中垂钓">
+        <div class="cap"><b>雨中垂钓</b><span>SCENE 05</span></div>
+      </div>
+      <div class="shot wide" data-cap="夜晚的村庄 · 窗灯点亮、萤火虫飞舞">
+        <img src="shots/night.png" alt="夜晚的村庄">
+        <div class="cap"><b>夜晚的村庄</b><span>SCENE 06</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="systems">
+    <div class="sec-head">
+      <div class="num">03 / SYSTEMS</div>
+      <h2>系统一览</h2>
+      <div class="line"></div>
+    </div>
+    <div class="systems">
+      <div class="sys">
+        <h4>生产循环</h4>
+        <ul>
+          <li><em>六种作物</em>：芜菁 / 番茄 / 草莓 / 蓝莓 / 南瓜 / 雪菜</li>
+          <li>洒水器自动浇灌四邻耕地</li>
+          <li>雨天自动浇水，过季作物休眠</li>
+          <li>番茄、蓝莓收获后<em>复收</em></li>
+        </ul>
+      </div>
+      <div class="sys">
+        <h4>成长线</h4>
+        <ul>
+          <li>农耕 / 钓鱼 / 采矿<em>三条技能树</em></li>
+          <li>水壶、斧头、石镐<em>三级升级</em></li>
+          <li>升级提升体力上限与产出</li>
+          <li>清泉每日可恢复全部体力</li>
+        </ul>
+      </div>
+      <div class="sys">
+        <h4>模拟经营</h4>
+        <ul>
+          <li>杂货铺购种、升级、买鸡与饲料</li>
+          <li>出货箱<em>一键按品质结算</em></li>
+          <li>每日任务与社区奖励板</li>
+          <li>天气与明日预报、随机事件</li>
+        </ul>
+      </div>
+      <div class="sys">
+        <h4>氛围表现</h4>
+        <ul>
+          <li>昼夜光照与黄昏渐变</li>
+          <li>雨、雪与<em>四季飘落物</em></li>
+          <li>萤火虫、蝴蝶、云影、炊烟</li>
+          <li>随时段切换的<em>三套旋律</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech">
+    <div class="sec-head">
+      <div class="num">04 / TECH NOTES</div>
+      <h2>技术实现</h2>
+      <div class="line"></div>
+      <p>零框架、零构建、零依赖 —— 一切都是手写的</p>
+    </div>
+    <div class="tech">
+      <div class="tech-card">
+        <h4>Canvas 2D 像素渲染</h4>
+        <p>所有美术均为<code>代码逐像素</code>绘制：地形、建筑、角色四向行走动画、作物生长、粒子系统与昼夜光照。低分辨率最近邻放大保留像素颗粒感。</p>
+      </div>
+      <div class="tech-card">
+        <h4>游戏架构</h4>
+        <p>固定时间步进的<code>update / render</code>主循环，网格碰撞与镜头平滑跟随，点击远处<code>自动寻路</code>，格子级农地与特性对象管理。</p>
+      </div>
+      <div class="tech-card">
+        <h4>持久化存档</h4>
+        <p><code>localStorage</code>自动存档，跨版本字段合并兼容旧进度；背包品质、好感、成就、鸡舍状态全部可序列化恢复。</p>
+      </div>
+      <div class="tech-card">
+        <h4>程序化音效</h4>
+        <p>Web Audio 实时合成音效与背景旋律，<code>零音频文件</code>；白昼、夜晚、雨雪三套旋律随情境切换。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="num">05 / CONTROLS</div>
+      <h2>操作方式</h2>
+      <div class="line"></div>
+    </div>
+    <div class="keys">
+      <div class="key-item"><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> 移动</div>
+      <div class="key-item"><kbd>空格</kbd> 使用工具</div>
+      <div class="key-item"><kbd>E</kbd> 交互 / 对话</div>
+      <div class="key-item"><kbd>1 - 7</kbd> 切换工具</div>
+      <div class="key-item"><kbd>鼠标</kbd> 点击相邻格子操作 · 点击远处自动寻路</div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>现在就去种下第一颗种子</h2>
+    <p>进度自动保存在浏览器本地，随时回来继续经营。</p>
+    <a class="btn btn-primary" href="index.html">▶ 进入农场</a>
+  </div>
+
+  <footer>
+    像素农场物语 · Pixel Farm Story — 用 Canvas 与热爱打造<br><br>
+    MADE WITH <span class="heart">♥</span> &amp; PIXELS
+  </footer>
+</div>
+
+<div id="lightbox">
+  <img src="" alt="">
+  <p></p>
+</div>
+
+<script>
+  // 灯箱
+  const lb = document.getElementById('lightbox');
+  const lbImg = lb.querySelector('img');
+  const lbCap = lb.querySelector('p');
+  document.querySelectorAll('.shot').forEach(s => {
+    s.addEventListener('click', () => {
+      lbImg.src = s.querySelector('img').src;
+      lbCap.textContent = s.dataset.cap || '';
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>
